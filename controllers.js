@@ -1,5 +1,10 @@
 const { mongoConnect } = require("./utility/mongoConnect.js");
 const { establishRedis } = require("./utility/redisConnect.js");
+let amqp = require("amqplib");
+const dotenv = require("dotenv");
+dotenv.config();
+const RABBITMQ_URL = process.env.RABBITMQ_URL;
+const queue = process.env.queue;
 
 async function getPlayerInfo(req, res) {
   let db = await mongoConnect();
@@ -35,6 +40,7 @@ async function play(req, res) {
   let body = req.body;
   let { playerId, gameId, betAmount, winAmount } = body;
   if (body && body.playerId && body.gameId) {
+    await publishMessage(body);
     await updatePlays(db, body);
     await updatePlayers(db, playerId, gameId, winAmount, betAmount, body);
 
@@ -50,6 +56,7 @@ module.exports = {
   play,
   getPlayerInfo,
 };
+
 async function updatePlayers(db, playerId, gameId, winAmount, betAmount, body) {
   let playerDocExists = await db.collection("players").findOne({ playerId });
   let doc = {
@@ -87,4 +94,21 @@ async function updatePlayers(db, playerId, gameId, winAmount, betAmount, body) {
 async function updatePlays(db, body) {
   body.createdAt = new Date();
   await db.collection("plays").insertOne(body);
+}
+
+async function publishMessage(message) {
+  try {
+    const connection = await amqp.connect(RABBITMQ_URL);
+    const channel = await connection.createChannel();
+    await channel.assertQueue(queue, { durable: true });
+    channel.sendToQueue(queue, Buffer.from(JSON.stringify(message)), {
+      persistent: true,
+    });
+    console.log("Message sent:", message.playerId);
+    setTimeout(() => {
+      connection.close();
+    }, 500);
+  } catch (error) {
+    console.error("Error publishing message:", error);
+  }
 }
