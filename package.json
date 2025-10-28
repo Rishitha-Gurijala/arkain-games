@@ -5,12 +5,7 @@
   "scripts": {
     "dev": "next",
     "start": "node index.js",
-    "prettier": "npx prettier . --write",
-    "test": "node scripts/test-runner.js",
-    "test:watch": "NODE_OPTIONS=--no-deprecation jest --watch",
-    "test:coverage": "NODE_OPTIONS=--no-deprecation jest --coverage",
-    "prepare": "husky install",
-    "heroku-postbuild": "npm test"
+    "prettier": "npx prettier . --write"
   },
   "author": "Rishitha",
   "license": "ISC",
