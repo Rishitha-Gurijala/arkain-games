@@ -7,10 +7,7 @@ dotenv.config();
 const PORT = process.env.PORT;
 
 const { establishRedis } = require("./utility/redisConnect.js");
-const { setIntervalAsync } = require("set-interval-async/fixed");
 const { getRoutes } = require("./routes.js");
-
-const { sample } = require("./sample/sample.js");
 
 establishRedis();
 getRoutes();
